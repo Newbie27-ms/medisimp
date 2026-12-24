@@ -1,8 +1,9 @@
 use std::env;
 use std::fs;
 use std::io::{self, IsTerminal, Read, Write};
-use std::net::TcpListener;
+use std::net::{TcpListener, TcpStream};
 use std::process;
+use std::time::Duration;
 
 const UI_HTML: &str = r#"<!DOCTYPE html>
 <html lang="en">
@@ -77,6 +78,37 @@ Rx: Metformin 1000 mg PO BID; Salbutamol PRN for SOB.</textarea>
 </body>
 </html>"#;
 
+const MAX_REQUEST: usize = 1_000_000;
+
+/// Keeps reading until the whole request has arrived, even if it comes in pieces
+fn read_request(stream: &mut TcpStream) -> Option<String> {
+    stream.set_read_timeout(Some(Duration::from_secs(2))).ok()?;
+    let mut data = Vec::new();
+    let mut chunk = [0u8; 8192];
+
+    loop {
+        let n = stream.read(&mut chunk).ok()?;
+        if n == 0 {
+            return None;
+        }
+        data.extend_from_slice(&chunk[..n]);
+        if data.len() > MAX_REQUEST {
+            return None;
+        }
+        if let Some(end) = data.windows(4).position(|w| w == b"\r\n\r\n") {
+            let headers = String::from_utf8_lossy(&data[..end]).to_lowercase();
+            let length: usize = headers
+                .lines()
+                .find_map(|l| l.strip_prefix("content-length:"))
+                .and_then(|v| v.trim().parse().ok())
+                .unwrap_or(0);
+            if data.len() - (end + 4) >= length {
+                return Some(String::from_utf8_lossy(&data).into_owned());
+            }
+        }
+    }
+}
+
 fn run_local_ui() {
     let addr = "127.0.0.1:8080";
     let listener = TcpListener::bind(addr).unwrap_or_else(|err| {
@@ -89,18 +121,15 @@ fn run_local_ui() {
 
     for stream in listener.incoming().flatten() {
         let mut stream = stream;
-        let mut buffer = [0u8; 65536];
-        let bytes_read = match stream.read(&mut buffer) {
-            Ok(n) if n > 0 => n,
-            _ => continue,
+        let Some(request) = read_request(&mut stream) else {
+            continue;
         };
 
-        let request = String::from_utf8_lossy(&buffer[..bytes_read]);
         let first_line = request.lines().next().unwrap_or("");
 
         if first_line.starts_with("POST /api/simplify") {
             let redact = !first_line.contains("redact=0");
-            let body = request.split("\r\n\r\n").nth(1).unwrap_or("");
+            let body = request.split_once("\r\n\r\n").map_or("", |(_, body)| body);
             let result = medisimp::simplify_report(body, redact);
             let response = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
