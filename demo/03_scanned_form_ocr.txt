@@ -1,0 +1,13 @@
+PATIENT NAME     :  O'BRIEN , SIOBHAN  M.          SEX : F
+D.O.B.           :  O7/22/1964                     AGE : 62
+PATIENT  ID      :  PT-00-77812                    WARD: 4B
+TEL.             :  (555) 214 - 8890
+NEXT OF KIN      :  Declan O'Brien (husband)
+
+HGB   10.2   g/dL    (12.0-16.0)   L
+PLT   98     x10^9/L (150-400)     L
+MCV   71     fL      (80-100)      L
+INR   1.1            (0.9-1.2)
+
+COMMENT: Mrs O'Brien to repeat CBC on 14/12/26.  Results phoned to Siobhan 11:45.
+Signed: P. Venkataraman, MD

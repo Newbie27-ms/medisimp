@@ -1,0 +1,12 @@
+# Visit summary for **Hiroshi Tanaka**
+
+| Field | Value |
+|---|---|
+| Name | Hiroshi Tanaka |
+| Date of birth | 5 Jan 1960 |
+| Phone | +81 90-1234-5678 |
+
+{"patient": {"name": "Hiroshi Tanaka", "birthDate": "1960-01-05", "id": "JP-7781-22"}, "labs": {"LDL": 131, "HDL": 44}}
+
+<p>Tanaka-san reports GERD. Rx: omeprazole 20 mg PO QD.</p>
+Hiroshi's next MRI is on the 21st of January, 2027.
