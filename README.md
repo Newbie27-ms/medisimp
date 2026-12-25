@@ -136,7 +136,7 @@ To build it yourself instead, run `cargo install --path .` in this folder.
 
 ## 7. How to Use (All 3 Modes)
 
-**1. Local web page.** Start it, then open http://127.0.0.1:8080. Use `--port` if 8080 is taken.
+**1. Local web page.** Start it, then open http://127.0.0.1:8080. The dashboard cleans the text as you type, counts what it hid and lists the terms. You can also drop a text file on it. Use `--port` if 8080 is taken.
 
 ```bash
 medisimp --ui
