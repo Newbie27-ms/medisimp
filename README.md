@@ -86,6 +86,7 @@ medisimp/
 ├── src/
 │   ├── lib.rs                  # Core text-processing engine: PII redaction & 50+ term glossary
 │   └── main.rs                 # CLI parser, stdin/file I/O, and std::net::TcpListener local web server
+├── demo/                       # Ten tough made-up reports and their results
 ├── tests/                      # Tests for redaction, command line, local web page and browser demo
 ├── docs/
 │   ├── index.html              # GitHub Pages product landing page & live browser sandbox

@@ -1,7 +1,7 @@
 // Checks that the browser demo gives the same result as the command line tool.
 // Usage: cargo build && node tests/web_demo.mjs
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 const wasm = readFileSync("docs/medisimp.wasm");
 const { instance } = await WebAssembly.instantiate(wasm);
@@ -13,7 +13,8 @@ const source = page.match(/function simplify\([\s\S]*?\n    }\n/)[0];
 const simplify = new Function("engine", `${source}; return simplify;`)(engine);
 
 // src/lib.rs holds every abbreviation and label, and the tests hold every pattern
-const files = ["sample_report.txt", "discharge_summary.txt", "src/lib.rs", "tests/redaction.rs"];
+const demo = readdirSync("demo").filter((f) => /^\d/.test(f)).map((f) => `demo/${f}`);
+const files = [...demo, "sample_report.txt", "discharge_summary.txt", "src/lib.rs", "tests/redaction.rs"];
 let failed = false;
 for (const file of files) {
   for (const redact of [true, false]) {

@@ -1,0 +1,15 @@
+From: "Oluwaseun Adeyemi" <o.adeyemi@example-clinic.org>
+To: cardiology@example-hospital.org
+Date: Tue, 15 Dec 2026 09:42:11 +0100
+Subject: Referral - Fatou Diallo (DOB 11 Sept 1993)
+
+Dear colleagues,
+
+Please see Ms Fatou Diallo, a 33-year-old teacher with new AF. TSH and Hb are normal.
+Ms. Diallo's ECG from 12/10/2026 is attached. She lives with her partner Ngozi in
+Flat 3, 27 Harbour Road, Bristol BS1 5TY and can be reached on 0117 496 0321.
+NHS number 943 476 5919. Insurance: Example Health, policy no. EH/2210/88341.
+Her profile: https://portal.example.org/patients/fatou-diallo?id=88341
+
+Kind regards,
+Oluwaseun Adeyemi
