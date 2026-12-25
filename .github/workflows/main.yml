@@ -1,14 +1,43 @@
-name: Build Release Binaries
+name: Test and Build Release Binaries
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+    tags:
+      - 'v*'  # A tag such as v0.4.0 also publishes the binaries as a release
+  pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Check formatting and lints
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Check that the browser demo matches the tool
+        run: |
+          cargo build
+          node tests/web_demo.mjs
+
   build:
+    needs: test
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -25,11 +54,18 @@ jobs:
           - os: macos-latest
             target: x86_64-apple-darwin
             use_zigbuild: false
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            use_zigbuild: false
 
     runs-on: ${{ matrix.os }}
 
+    defaults:
+      run:
+        shell: bash
+
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -38,20 +74,35 @@ jobs:
 
       - name: Install Zig & cargo-zigbuild
         if: matrix.use_zigbuild
-        run: pip3 install cargo-zigbuild
+        run: pip3 install --break-system-packages cargo-zigbuild ziglang
 
       - name: Build static Linux binary
         if: matrix.use_zigbuild
         run: cargo zigbuild --release --target ${{ matrix.target }}
 
-      - name: Build native macOS binary
+      - name: Check that the Linux binary is static
+        if: matrix.use_zigbuild
+        run: |
+          file target/${{ matrix.target }}/release/medisimp
+          file target/${{ matrix.target }}/release/medisimp | grep -E 'statically linked|static-pie linked'
+
+      - name: Build macOS or Windows binary
         if: ${{ !matrix.use_zigbuild }}
         run: cargo build --release --target ${{ matrix.target }}
 
       - name: Package binary
-        run: tar -czvf ${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release medisimp
+        run: |
+          cd target/${{ matrix.target }}/release
+          if [[ "${{ matrix.target }}" == *windows* ]]; then
+            7z a "$GITHUB_WORKSPACE/${{ matrix.target }}.zip" medisimp.exe
+          else
+            tar -czvf "$GITHUB_WORKSPACE/${{ matrix.target }}.tar.gz" medisimp
+          fi
 
       - name: Upload to Release
-        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
         with:
-          files: ${{ matrix.target }}.tar.gz
+          files: |
+            *.tar.gz
+            *.zip
