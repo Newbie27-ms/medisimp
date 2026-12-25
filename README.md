@@ -55,7 +55,7 @@ Clinical lab results, hospital discharge summaries, and doctor notes are difficu
 - **100% Offline Local Execution:** Zero network requests, zero telemetry, and zero external cloud dependencies. Patient data never leaves your computer.
 - **Three-Layer PII Redaction:**
   - **Field Redaction:** Hides the value after labels such as `Patient:`, `Name:`, `DOB:`, `ID:`, `MRN:`, `Address:`, `Phone:` and `Insurance:`, in English and German. It also works with several fields on one line, in tables, and when the value is on the next line.
-  - **Inline Pattern Redaction:** Hides email addresses (`[REDACTED-EMAIL]`), dates (`[REDACTED-DATE]`), phone numbers and IDs (`[REDACTED-ID]`), German street addresses (`[REDACTED-ADDRESS]`), and names after a title such as `Dr.` or `Frau` (`[REDACTED-NAME]`).
+  - **Inline Pattern Redaction:** Hides email addresses (`[REDACTED-EMAIL]`), dates (`[REDACTED-DATE]`), phone numbers and IDs (`[REDACTED-ID]`), German street addresses (`[REDACTED-ADDRESS]`), and names (`[REDACTED-NAME]`): after a title such as `Dr.` or `Frau`, with a common first name ("Lukas came in today"), or next to a sign such as "patient ..." or "58-year-old".
   - **Repeated Names:** A name that was found once is hidden in the rest of the report too.
 - **50+ Clinical Abbreviation Dictionary:** Covers vital signs (`BP`, `HR`, `SpO2`, `BMI`), diagnoses (`HTN`, `DM`, `T2DM`, `COPD`, `CKD`, `DVT`, `MI`, `CVA`, `SOB`), lab panels (`CBC`, `WBC`, `RBC`, `HGB`, `HCT`, `INR`, `PLT`, `MCV`, `HbA1c`, `LDL`, `HDL`, `TSH`, `ALT`, `AST`, `eGFR`, `CRP`), diagnostics (`ECG`, `EKG`, `CXR`, `MRI`, `CT`), and prescriptions (`PO`, `IV`, `BID`, `TID`, `QID`, `PRN`).
 - **Three Flexible Modes:**
@@ -155,7 +155,7 @@ medisimp report.txt --no-redact         # only add the glossary
 
 ### Limits
 
-medisimp works with fixed rules, not with an AI model. It can miss a name in running text that has no label or title ("Lukas came in today"), and most addresses outside the German format. It reads plain text, not PDF files or scans. **Read the result before you share it.** The glossary explains terms and is not medical advice.
+medisimp works with fixed rules, not with an AI model. It knows several hundred common first names, but it can miss a rare name that stands alone in running text ("Eryk came in today"), and most addresses outside the German format. It reads plain text, not PDF files or scans. **Read the result before you share it.** The glossary explains terms and is not medical advice.
 
 ---
 

@@ -142,3 +142,35 @@ fn explains_terms_in_reading_order() {
 fn no_redact_keeps_the_text() {
     assert!(simplify_report("Patient: Anna Schmidt", false).contains("Patient: Anna Schmidt"));
 }
+
+#[test]
+fn hides_names_without_label_or_title() {
+    assert_hidden("Lukas came in today.", "Lukas");
+    assert_hidden("Today Anna Schmidt was seen. Schmidt is well.", "Schmidt");
+    assert_hidden("Spoke to Mohammed A. Rahman about HTN", "Rahman");
+    assert_hidden("Anna-Lena's BP is high", "Lena");
+    assert_hidden("LUKAS WEBER WAS SEEN", "WEBER");
+    assert_hidden("Mark Weber called", "Weber");
+    assert_hidden("The patient Eryk Nowak came in.", "Nowak");
+    assert_hidden("a man named Eryk with HTN", "Eryk");
+    assert_hidden("Eryk Nowak is a 58-year-old man. Nowak smokes.", "Nowak");
+    assert_hidden("Eryk Nowak, 58 Jahre, HTN", "Eryk");
+}
+
+#[test]
+fn keeps_clinical_words_that_look_like_names() {
+    for line in [
+        "Patient Discharge Summary",
+        "Patient reports pain. Patient Denies fever.",
+        "Chest Pain, 58 mmHg. Heart Rate 80.",
+        "Will follow up. Mark the site. Hope for recovery. Max dose 40 mg.",
+        "Parkinson, Crohn and Alzheimer disease; Aspirin 100 mg",
+        "ALI and EVA ruled out",
+        "Start Metformin and Salbutamol on Monday in Passau",
+    ] {
+        let out = simplify_report(line, true);
+        assert!(out.contains(line), "{line}\n{out}");
+    }
+    let out = simplify_report("Anna Metformin 500 mg, Metformin again", true);
+    assert!(out.contains("Metformin 500 mg, Metformin again"), "{out}");
+}

@@ -86,7 +86,7 @@ Rx: Metformin 1000 mg PO BID; Salbutamol PRN for SOB.</textarea>
         </div>
       </div>
     </div>
-    <p class="note">Read the result before you share it. medisimp works with fixed rules, so it can miss a name in running text that has no label or title. The glossary explains terms and is not medical advice.</p>
+    <p class="note">Read the result before you share it. medisimp works with fixed rules, so it can miss a rare name that stands alone in running text. The glossary explains terms and is not medical advice.</p>
   </div>
   <script>
     const output = document.getElementById('output');
