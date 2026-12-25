@@ -33,45 +33,54 @@ const UI_HTML: &str = r##"<!DOCTYPE html>
 <title>medisimp dashboard</title>
 <style>
 :root { color-scheme: light dark;
-  --bg: light-dark(#ffffff, #101113); --soft: light-dark(#f5f5f4, #191b1e); --line: light-dark(#e2e2df, #2c2f34);
-  --ink: light-dark(#121212, #f2f2f0); --muted: light-dark(#5f605c, #a3a5a8); --accent: light-dark(#1d4ed8, #8fb0ff); --on-accent: light-dark(#ffffff, #101113); }
+  --bg: light-dark(#f4f1ff, #121019); --panel: light-dark(#ffffff, #1c1929); --soft: light-dark(#faf9ff, #171421); --line: light-dark(#ddd6f7, #37314d);
+  --ink: light-dark(#1b1533, #f3f0ff); --muted: light-dark(#625b7d, #aca5c6); --accent: light-dark(#5a35e0, #b3a1ff); --on-accent: light-dark(#ffffff, #1b1533);
+  --band: light-dark(#4a27c9, #35209a); --sun: #ffd23f;
+  --field: light-dark(#257de0, #338ced); --name: light-dark(#f47230, #e76624); --date: light-dark(#00b894, #00a888); --id: light-dark(#f2a600, #d28e05);
+  --email: light-dark(#ee7fac, #e24d8b); --address: light-dark(#008a17, #0aac23); --link: light-dark(#6a4ce2, #9887ef); }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-header, main, footer { max-width: 1360px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+.wide { padding-inline: max(clamp(16px, 3vw, 40px), calc((100% - 1360px) / 2)); }
+.band { background: var(--band); color: #ffffff; padding-bottom: 28px; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block: 20px; }
 h1 { font-size: 20px; letter-spacing: -0.02em; margin: 0; }
 h2 { font-size: 15px; font-weight: 600; margin: 0; }
 p { margin: 0; }
 .muted, footer { color: var(--muted); font-size: 14px; }
-.summary { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 24px 56px; align-items: end; padding-block: 20px 28px; border-block: 1px solid var(--line); }
-.figure strong { display: block; font-size: 60px; line-height: 1; letter-spacing: -0.04em; font-weight: 650; }
-.kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 32px; }
-.kinds li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 24px; align-items: center; gap: 10px; font-size: 14px; }
-.kinds b { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
-.track { height: 8px; }
-.track i { display: block; height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; transition: width .25s; }
+.band .muted { color: #ded6ff; }
+.summary { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 24px 48px; align-items: center; padding-top: 8px; }
+.figure strong { display: block; font-size: 68px; line-height: 1; letter-spacing: -0.04em; font-weight: 700; }
+.figure:first-child strong { color: var(--sun); }
+.breakdown { background: var(--panel); color: var(--ink); border-radius: 12px; padding: 18px 20px; }
+.share { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--line); }
+.share i { background: var(--kind); }
+.kinds { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; }
+.kinds li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.kinds li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--kind); }
+.kinds b { font-variant-numeric: tabular-nums; }
 .zero { color: var(--muted); }
 .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .7fr); gap: 28px; padding-block: 24px; }
 section { display: flex; flex-direction: column; gap: 12px; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 textarea, .report, .terms { height: max(420px, calc(100vh - 370px)); overflow: auto; margin: 0; }
-textarea, .report { width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 8px; font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea, .report { width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 12px; font: 14px/1.8 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 textarea { background: var(--soft); resize: none; font-size: 14px; }
-.report { background: var(--bg); }
+.report { background: var(--panel); }
 .drop textarea { border-color: var(--accent); outline: 2px solid var(--accent); }
-mark { background: var(--ink); color: var(--bg); border-radius: 2px; padding: 1px 7px; font: 600 12px/1.5 system-ui, sans-serif; white-space: nowrap; }
+mark { background: color-mix(in srgb, var(--kind) 26%, var(--panel)); color: var(--ink); border-left: 4px solid var(--kind); border-radius: 4px; padding: 1px 7px; font: 600 12px/1.5 system-ui, sans-serif; white-space: nowrap; }
 .term { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .term.on { background: var(--accent); color: var(--on-accent); text-decoration: none; border-radius: 2px; }
-.terms { list-style: none; padding: 0; }
-.terms button { width: 100%; height: auto; display: block; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 8px; background: none; font-weight: 400; }
+.terms { list-style: none; padding: 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.terms li:last-child button { border-bottom: 0; }
+.terms button { width: 100%; height: auto; display: block; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 6px; background: none; font-weight: 400; }
 .terms b { display: block; color: var(--accent); }
-.terms button[aria-pressed=true] { background: var(--soft); }
-button, select, .file { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.terms button[aria-pressed=true] { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+button, select, .file { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 select { width: 116px; padding: 0 8px; }
 .file { display: inline-flex; align-items: center; }
 button:disabled { opacity: .45; cursor: default; }
-button:hover, select:hover, .file:hover { border-color: var(--muted); }
+button:hover, select:hover, .file:hover { border-color: var(--accent); }
 button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 :focus-visible, .file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .switch { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-size: 14px; }
@@ -79,22 +88,26 @@ button.main { background: var(--accent); border-color: var(--accent); color: var
 .hidden { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .empty { color: var(--muted); padding: 10px 0; }
 footer { padding-block: 4px 28px; }
-@media (max-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .glossary { grid-column: 1 / -1; } .terms { height: auto; } .summary { grid-template-columns: auto minmax(0, 1fr); } .kinds { grid-column: 1 / -1; } }
-@media (max-width: 700px) { .work { grid-template-columns: minmax(0, 1fr); } textarea { height: 260px; font-size: 16px; } .report { height: auto; min-height: 200px; } .summary { gap: 20px 32px; } .figure strong { font-size: 48px; } button, select, .file { height: 44px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .glossary { grid-column: 1 / -1; } .terms { height: auto; } .summary { grid-template-columns: auto minmax(0, 1fr); } .breakdown { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .work { grid-template-columns: minmax(0, 1fr); } textarea { height: 260px; font-size: 16px; } .report { height: auto; min-height: 200px; } .summary { gap: 20px 32px; } .figure strong { font-size: 52px; } button, select, .file { height: 44px; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>medisimp</h1>
-  <p class="muted">Runs only on this computer. Nothing you paste leaves it.</p>
-</header>
-<main>
+<div class="band wide">
+  <header>
+    <h1>medisimp</h1>
+    <p class="muted">Runs only on this computer. Nothing you paste leaves it.</p>
+  </header>
   <div class="summary" aria-live="polite">
     <p class="figure"><strong id="hidden-count">0</strong> <span id="hidden-label">details hidden</span></p>
     <p class="figure"><strong id="term-count">0</strong> <span id="term-label">terms explained</span></p>
-    <ul class="kinds" id="kinds"></ul>
+    <div class="breakdown">
+      <div class="share" id="share" aria-hidden="true"></div>
+      <ul class="kinds" id="kinds"></ul>
+    </div>
   </div>
+</div>
+<main class="wide">
   <div class="work">
     <section id="source">
       <div class="bar">
@@ -126,7 +139,7 @@ footer { padding-block: 4px 28px; }
     </section>
   </div>
 </main>
-<footer>Read the result before you share it. medisimp works with fixed rules, so it can miss a rare name that stands alone in running text. The glossary is not medical advice.</footer>
+<footer class="wide">Read the result before you share it. medisimp works with fixed rules, so it can miss a rare name that stands alone in running text. The glossary is not medical advice.</footer>
 <script>
 {
   const SAMPLES = {
@@ -204,7 +217,9 @@ Prof. Dr. K. Aschenbrenner`
       if (MARK.test(part)) {
         const kind = part.slice(10, -1) || "FIELD";
         counts[kind] = (counts[kind] || 0) + 1;
-        report.append(make("mark", kind === "FIELD" ? "hidden" : kind.toLowerCase()));
+        const mark = make("mark", kind === "FIELD" ? "hidden" : kind.toLowerCase());
+        mark.style.setProperty("--kind", `var(--${kind.toLowerCase()})`);
+        report.append(mark);
         continue;
       }
       for (const word of part.split(/([\p{L}\p{N}]+)/u)) {
@@ -220,19 +235,20 @@ Prof. Dr. K. Aschenbrenner`
     else $("report").replaceChildren(make("p", "The cleaned report appears here.", "empty"));
 
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    const most = Math.max(1, ...Object.values(counts));
     $("hidden-count").textContent = total;
     $("hidden-label").textContent = total === 1 ? "detail hidden" : "details hidden";
     $("term-count").textContent = terms.length;
     $("term-label").textContent = terms.length === 1 ? "term explained" : "terms explained";
+    // One bar for all hidden details, split by kind. The list below it names the colors.
+    $("share").replaceChildren(...KINDS.filter(([kind]) => counts[kind]).map(([kind]) => {
+      const part = make("i", "");
+      part.style.cssText = `--kind: var(--${kind.toLowerCase()}); flex: ${counts[kind]}`;
+      return part;
+    }));
     $("kinds").replaceChildren(...KINDS.map(([kind, label]) => {
-      const count = counts[kind] || 0;
-      const row = make("li", "", count ? "" : "zero");
-      const track = make("span", "", "track");
-      const fill = make("i", "");
-      fill.style.width = 100 * count / most + "%";
-      track.append(fill);
-      row.append(make("span", label), track, make("b", count));
+      const row = make("li", label, counts[kind] ? "" : "zero");
+      row.style.setProperty("--kind", `var(--${kind.toLowerCase()})`);
+      row.append(make("b", counts[kind] || 0));
       return row;
     }));
 
