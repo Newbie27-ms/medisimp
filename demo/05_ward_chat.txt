@@ -1,0 +1,6 @@
+[08:14] Nurse Kim: Bed 7, Mr. van der Berg, BP dropped to 88/52. IV fluids started.
+[08:16] Dr. Osei: ok. CRP? He's the one born in 1938 right?
+[08:17] Nurse Kim: CRP 212, WBC 19.4. Yes, 88 y/o. Daughter Femke is here, +31 6 1234 5678
+[08:21] Dr. Osei: Start cefuroxime 1.5 g IV TID. Possible UTI. Ask Femke about allergies
+[08:25] Nurse Kim: van der Berg says no allergies. Femke emails list from femke.vdberg(at)example.nl
+[08:40] Dr. Osei: pls move Bed 9 (Abdulrahman, Yusuf) to ICU, r/o PE, CT at 9:15

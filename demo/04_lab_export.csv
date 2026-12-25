@@ -1,0 +1,4 @@
+patient_name,dob,mrn,email,test,value,unit,comment
+"Kowalski, Piotr",1988-02-29,MRN0093412,p.kowalski+lab@example.org,HbA1c,6.9,%,fasting
+"Haddad, Layla",19901130,MRN0093413,layla_haddad@example.co.uk,TSH,0.02,mIU/L,"call Layla on 07700 900123"
+"Smith, Will",1975-07-04,MRN0093414,will.smith@example.com,ALT,88,U/L,will repeat in May
